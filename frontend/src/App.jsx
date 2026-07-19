@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Home from './Components/Pages/Home'
+import Courses from './Components/Pages/Courses'
+import Detail from './Components/Pages/Detail'
+import Login from './Components/Pages/Login'
+import Register from './Components/Pages/Register'
+import MyLearning from './Components/Pages/account/MyLearning'
+import MyCourses from './Components/Pages/account/MyCourses'
+import WatchCourse from './Components/Pages/account/WatchCourse'
+import ChangePassword from './Components/Pages/account/ChangePassword'
+import { Toaster } from 'react-hot-toast' //alert message create successfully
+import Dashboard from './Components/Pages/account/Dashboard'
+import RequiredAuth from './Components/Common/RequiredAuth'
+import CreateCourse from './Components/Pages/account/courses/CreateCourse'
+import EditCourse from './Components/Pages/account/courses/EditCourse';
+
+function App() {
+
+  return (
+    <>
+      <BrowserRouter>
+        <Routes>
+          <Route path='/' element={<Home />} />
+          <Route path='/courses' element={<Courses />} />
+          <Route path='/detail' element={<Detail />} />
+          <Route path='/login' element={<Login />} />
+          <Route path='/register' element={<Register />} />
+          <Route path='/account/my-courses' element={<MyCourses />} />
+          <Route path='/account/my-learning' element={<MyLearning />} />
+          <Route path='/account/watch-courses' element={<WatchCourse />} />
+          <Route path='/account/change-password' element={<ChangePassword />} />
+
+
+          <Route path='/account/dashboard' element={
+            <RequiredAuth>
+              <Dashboard />
+            </RequiredAuth>
+          } />
+
+          <Route path='/account/courses/create' element={
+            <RequiredAuth>
+              <CreateCourse />
+            </RequiredAuth>
+          } />
+
+          <Route path='/account/courses/edit/:id' element={
+            <RequiredAuth>
+              <EditCourse />
+            </RequiredAuth>
+          } />
+        </Routes>
+      </BrowserRouter>
+      <Toaster
+        position="top-center"
+        reverseOrder={false}
+      />
+
+    </>
+  )
+}
+
+export default App
