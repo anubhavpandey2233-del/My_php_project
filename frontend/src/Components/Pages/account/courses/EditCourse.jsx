@@ -5,6 +5,7 @@ import UserSidebar from '../../../Common/UserSidebar'
 import { useForm } from 'react-hook-form'
 import { apiUrl, token } from '../../../Common/Config'
 import toast from 'react-hot-toast'
+import ManageOutcome from './ManageOutcome'
 
 const EditCourse = () => {
 
@@ -275,9 +276,9 @@ const EditCourse = () => {
 
 
                                                 <button
-                                                disabled={loading}
-                                                className='btn btn-primary'>
-                                                  {loading==false?'update':'please wait...'} 
+                                                    disabled={loading}
+                                                    className='btn btn-primary'>
+                                                    {loading == false ? 'update' : 'please wait...'}
                                                 </button>
                                             </div>
                                         </div>
@@ -285,7 +286,7 @@ const EditCourse = () => {
                                 </div>
 
                                 <div className="col-md-5">
-
+                                    <ManageOutcome />
                                 </div>
 
                             </div>
