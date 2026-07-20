@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { apiUrl, token } from '../../../Common/Config'
 import toast from 'react-hot-toast'
 import ManageOutcome from './ManageOutcome'
+import ManageRequirement from './ManageRequirement'
 
 const EditCourse = () => {
 
@@ -287,6 +288,7 @@ const EditCourse = () => {
 
                                 <div className="col-md-5">
                                     <ManageOutcome />
+                                    <ManageRequirement/>
                                 </div>
 
                             </div>
