@@ -7,12 +7,15 @@ import { apiUrl, token } from '../../../Common/Config'
 import toast from 'react-hot-toast'
 import ManageOutcome from './ManageOutcome'
 import ManageRequirement from './ManageRequirement'
+import EditCover from './EditCover'
+import ManageChapter from './ManageChapter'
 
 const EditCourse = () => {
 
     const params = useParams();
 
     const [loading, setLoading] = useState(false);
+    const [course, setCourse] = useState([]);
 
     const { register, handleSubmit, formState: { errors }, reset } = useForm({
         defaultValues: async () => {
@@ -38,6 +41,7 @@ const EditCourse = () => {
                             sell_price: result.data.price,
                             cross_price: result.data.cross_price
                         })
+                        setCourse(result.data);
                     } else {
                         console.log("Something went wrong");
 
@@ -284,11 +288,21 @@ const EditCourse = () => {
                                             </div>
                                         </div>
                                     </form>
+
+                                     <ManageChapter
+                                        course={course}
+                                        params={params}
+                                     />
                                 </div>
 
                                 <div className="col-md-5">
                                     <ManageOutcome />
                                     <ManageRequirement/>
+                                    <EditCover
+                                        course={course}
+                                        setCourse={setCourse}
+                                    />
+                                   
                                 </div>
 
                             </div>

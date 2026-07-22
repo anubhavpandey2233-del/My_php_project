@@ -9,6 +9,12 @@ use App\Models\Course;
 use App\Models\Category;
 use App\Models\Level;
 use App\Models\Language;
+use Illuminate\Support\Facades\File;
+
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Alignment;
+
 
 class CourseController extends Controller
 {
@@ -47,7 +53,7 @@ class CourseController extends Controller
     }
 
     public function show($id){
-        $course=Course::find($id);
+        $course=Course::with('chapters')->find($id);
 
         if($course==null){
             return response()->json([
@@ -122,4 +128,66 @@ class CourseController extends Controller
         ],200);
 
     }
+
+
+   public function saveCourseImage($id, Request $request)
+{
+    $course = Course::find($id); 
+
+    if ($course == null) {
+        return response()->json([
+            'status' => 404,
+            'message' => 'Course not found.'
+        ], 404);
+    }
+
+    $validator = Validator::make($request->all(), [
+        'image' => 'required|mimes:png,jpg,jpeg,webp'
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'status' => 400,
+            'errors' => $validator->errors()
+        ], 400);
+    }
+
+    // Delete old image
+    if ($course->image != "") {
+
+        if (File::exists(public_path('uploads/course/' . $course->image))) {
+            File::delete(public_path('uploads/course/' . $course->image));
+        }
+
+        if (File::exists(public_path('uploads/course/small/' . $course->image))) {
+            File::delete(public_path('uploads/course/small/' . $course->image));
+        }
+    }
+
+    // Upload image
+    $image = $request->file('image');
+
+    $ext = $image->getClientOriginalExtension();
+    $imageName = time() . '-' . $id . '.' . $ext;
+
+    $image->move(public_path('uploads/course'), $imageName);
+
+    // Create thumbnail
+    $manager = new ImageManager(new Driver());
+
+    $img = $manager->read(public_path('uploads/course/' . $imageName));
+
+    $img->cover(750, 450);
+
+    $img->save(public_path('uploads/course/small/' . $imageName));
+
+    $course->image = $imageName;
+    $course->save();
+
+    return response()->json([
+        'status' => 200,
+        'data' => $course,
+        'message' => 'Image uploaded successfully.'
+    ], 200);
+}
 }

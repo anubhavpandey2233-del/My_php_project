@@ -6,6 +6,8 @@ use App\Http\Controllers\front\AccountController;
 use App\Http\Controllers\front\CourseController;
 use App\Http\Controllers\front\OutcomeController;
 use App\Http\Controllers\front\RequirementController;
+use App\Http\Controllers\front\ChapterController;
+use App\Http\Controllers\front\LessonController;
 
 Route::post('/register',[AccountController::class,'register']);
 Route::post('/login',[AccountController::class,'authenticate']);
@@ -20,6 +22,7 @@ Route::group(['middleware'=>['auth:sanctum']],function(){
     Route::get('/courses/meta-data',[CourseController::class,'metaData']);
     Route::get('/courses/{id}',[CourseController::class,'show']);
     Route::put('/courses/{id}',[CourseController::class,'update']);
+    Route::post('/save-course-image/{id}', [CourseController::class, 'saveCourseImage']);
 
 
 
@@ -37,7 +40,20 @@ Route::group(['middleware'=>['auth:sanctum']],function(){
     Route::put('/requirements/{id}', [RequirementController::class, 'update']);
     Route::delete('/requirements/{id}', [RequirementController::class, 'destroy']);
     Route::post('/sort-requirements', [RequirementController::class, 'sortRequirements']);
+   
 
+    //Chapter Routes
+    Route::get('/chapters',[ChapterController::class,'index']);
+    Route::post('/chapters',[ChapterController::class,'store']);
+    Route::put('/chapters/{id}',[ChapterController::class,'update']);
+    Route::delete('/chapters/{id}',[ChapterController::class,'destroy']);
+    Route::post('/sort-chapters',[ChapterController::class,'sortChapters']);
+
+
+    //Lesson Routes
+    Route::post('/lessons',[LessonController::class,'store']);
+    Route::put('/lessons/{id}',[LessonController::class,'update']);
+    Route::delete('/lessons/{id}',[LessonController::class,'destroy']);
 
 
 });
