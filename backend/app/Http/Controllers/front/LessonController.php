@@ -37,6 +37,23 @@ class LessonController extends Controller
     }
 
 
+    //This method will fetch a lesson data
+    public function show($id){
+        $lesson=Lesson::find($id);
+
+        if($lesson==null){
+            return response()->json([
+                'status'=>404,
+                'data'=>$lesson,
+                'message'=>'Lesson not found.',
+            ],404);
+        }
+        return response()->json([
+            'status'=>200,
+            'data'=>$lesson,
+        ],200);
+    }
+
     //This method will update a Lesson
     public function update($id,Request $request){
 

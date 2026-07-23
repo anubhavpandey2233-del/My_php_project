@@ -6,5 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Chapter extends Model
 {
-    //
+    public function lesson(){
+        return $this->hasMAny(Lesson::class);
+    }
 }

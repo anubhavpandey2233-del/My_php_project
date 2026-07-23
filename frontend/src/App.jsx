@@ -14,6 +14,7 @@ import Dashboard from './Components/Pages/account/Dashboard'
 import RequiredAuth from './Components/Common/RequiredAuth'
 import CreateCourse from './Components/Pages/account/courses/CreateCourse'
 import EditCourse from './Components/Pages/account/courses/EditCourse';
+import EditLesson from './Components/Pages/account/courses/EditLesson'
 
 function App() {
 
@@ -47,6 +48,13 @@ function App() {
           <Route path='/account/courses/edit/:id' element={
             <RequiredAuth>
               <EditCourse />
+            </RequiredAuth>
+          } />
+
+
+          <Route path='/account/courses/edit-lesson/:id/:courseId' element={
+            <RequiredAuth>
+              <EditLesson />
             </RequiredAuth>
           } />
         </Routes>
