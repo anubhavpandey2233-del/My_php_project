@@ -190,4 +190,7 @@ class CourseController extends Controller
         'message' => 'Image uploaded successfully.'
     ], 200);
 }
+
+
+    
 }

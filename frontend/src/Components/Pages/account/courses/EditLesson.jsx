@@ -2,24 +2,27 @@ import React, { useEffect, useState, useRef, useMemo } from 'react'
 import Layout from '../../../Common/Layout'
 import UserSidebar from '../../../Common/UserSidebar'
 import { useForm } from 'react-hook-form'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { token } from '../../../Common/Config'
 import { apiUrl } from '../../../Common/Config'
+import toast from "react-hot-toast";
 
 //jodit react from jodit react
 import JoditEditor from "jodit-react";
 import "jodit/es2021/jodit.min.css";
+import LessonVideo from './LessonVideo'
 
 const EditLesson = ({ placeholder }) => {
 
-
     const { register, handleSubmit, formState: { errors }, reset } = useForm()
+    const [loading, setLoading] = useState(false)
     const [chapters, setChapters] = useState();
-    const [lesson, setLesson] = useState();
+    const [lesson, setLesson] = useState([]);
     const params = useParams();
 
     const editor = useRef(null);
     const [content, setContent] = useState('');
+    const [checked, setChecked] = useState(false);
 
     const config = useMemo(
         () => ({
@@ -29,7 +32,28 @@ const EditLesson = ({ placeholder }) => {
         [placeholder]
     );
 
-    const onSubmit = () => {
+    const onSubmit = (data) => {
+        data.description = content;
+        setLoading(true)
+        // console.log(data);
+        fetch(`${apiUrl}/lessons/${params.id}`, {
+            method: "PUT",
+            headers: {
+                'Content-type': 'application/json',
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(data)
+        })
+            .then(res => res.json())
+            .then(result => {
+                setLoading(false)
+                if (result.status == 200) {
+                    toast.success(result.message)
+                } else {
+                    console.log("Something went wrong");
+                }
+            });
 
     }
     useEffect(() => {
@@ -43,6 +67,7 @@ const EditLesson = ({ placeholder }) => {
         })
             .then(res => res.json())
             .then(result => {
+
                 if (result.status == 200) {
                     setChapters(result.data)
                 } else {
@@ -64,11 +89,15 @@ const EditLesson = ({ placeholder }) => {
                 if (result.status == 200) {
                     setLesson(result.data)
                     reset({
-                        title: result.data.title,
-                        chapter: result.data.chapter_id,
+                        lesson: result.data.title,
+                        chapter_id: result.data.chapter_id,
                         status: result.data.status,
                         duration: result.data.duration
                     })
+
+                    setContent(result.data.description)
+                    setChecked(result.data.is_free_preview == "yes" ? true : false)
+
                 } else {
                     console.log("Something went wrong");
 
@@ -84,6 +113,7 @@ const EditLesson = ({ placeholder }) => {
                             <div className='col-md-12 mt-5 mb-3'>
                                 <div className='d-flex justify-content-between'>
                                     <h2 className='h4 mb-0 pb-0'>Edit Lesson</h2>
+                                    <Link className="btn btn-primary" to={`/account/courses/edit/${params.courseId}`}>Back</Link>
                                 </div>
                             </div>
                             <div className='col-lg-3 account-sidebar'>
@@ -102,24 +132,29 @@ const EditLesson = ({ placeholder }) => {
                                                         <label htmlFor="" className='form-label'>Title</label>
                                                         <input
                                                             {
-                                                            ...register('title', {
+                                                            ...register('lesson', {
                                                                 required: "The title field is required"
                                                             })
                                                             }
                                                             type="text"
-                                                            className='form-control'
+                                                            className={`form-control ${errors.lesson && 'is-invalid'}`}
                                                             placeholder='title' />
+                                                        {
+                                                            errors.lesson && <p className='invalid-feedback'>{errors.lesson.message}</p>
+                                                        }
                                                     </div>
 
                                                     <div className="mb-3">
                                                         <label htmlFor="" className='form-label'>Chapter</label>
                                                         <select
                                                             {
-                                                            ...register('chapter', {
+                                                            ...register('chapter_id', {
                                                                 required: "Please select a chapter."
                                                             })
                                                             }
-                                                            className='form-select'>
+                                                            className={`form-select ${errors.chapter_id && 'is-invalid'}`}
+                                                        >
+
                                                             <option value="">Select a chapter</option>
                                                             {
                                                                 chapters && chapters.map(chapter => {
@@ -129,6 +164,9 @@ const EditLesson = ({ placeholder }) => {
                                                                 })
                                                             }
                                                         </select>
+                                                        {
+                                                            errors.chapter_id && <p className='invalid-feedback'>{errors.chapter_id.message}</p>
+                                                        }
                                                     </div>
 
                                                     <div className="mb-3">
@@ -139,9 +177,12 @@ const EditLesson = ({ placeholder }) => {
                                                                 required: "The duration field is required"
                                                             })
                                                             }
-                                                            type="text"
-                                                            className='form-control'
+                                                            type="number"
+                                                            className={`form-control ${errors.duration && 'is-invalid'}`}
                                                             placeholder='Duration' />
+                                                        {
+                                                            errors.duration && <p className='invalid-feedback'>{errors.duration.message}</p>
+                                                        }
                                                     </div>
 
                                                     <div className="mb-3">
@@ -170,21 +211,37 @@ const EditLesson = ({ placeholder }) => {
                                                         </select>
                                                     </div>
                                                     <div className="d-flex">
-                                                        <input type="checkbox"
+                                                        <input
+                                                            {
+                                                            ...register('free_preview')
+                                                            }
+                                                            checked={checked}
+                                                            onChange={(e) => setChecked(e.target.checked)}
+                                                            type="checkbox"
                                                             className='form-check-input'
-                                                            value="1"
                                                             id='freeLesson'
                                                         />
                                                         <label htmlFor="freeLesson" className='form-check-label'>Free Lesson</label>
                                                     </div>
-                                                    <button className='btn btn-primary mt-4'>Update</button>
+                                                    <button
+                                                        disabled={loading}
+                                                        className='btn btn-primary mt-3'>
+                                                        {loading == false ? 'update' : 'please wait...'}
+                                                    </button>
                                                 </div>
 
                                             </div>
                                         </form>
                                     </div>
+                                    <div className="col-md-4">
+                                        <LessonVideo
+                                            lesson={lesson}
+                                        />
+                                    </div>
                                 </div>
                             </div>
+
+
                         </div>
                     </div>
                 </section>

@@ -11,7 +11,9 @@ import { Link } from 'react-router-dom';
 import { FaPlus } from "react-icons/fa";
 import { BsPencilSquare } from "react-icons/bs";
 import { FaTrashAlt } from "react-icons/fa";
-
+import LessonSort from './LessonSort';
+import SortChapters from './SortChapters';
+import { AiOutlineDrag } from "react-icons/ai";
 
 
 const ManageChapter = ({ course, params }) => {
@@ -20,6 +22,7 @@ const ManageChapter = ({ course, params }) => {
 
     const [loading, setLoading] = useState(false);
     const [chapterData, setChapterData] = useState([]);
+    const [lessonsData, setLessonsData] = useState([]);
 
     //update chapter model
     const [showChapter, setShowChapter] = useState(false);
@@ -33,7 +36,24 @@ const ManageChapter = ({ course, params }) => {
     const [showLessonModal, setShowLessonModal] = useState(false);
     const handleCloseLessonModal = () => setShowLessonModal(false);
     const handleShowLessonModal = () => {
+
         setShowLessonModal(true);
+    }
+
+
+    //Sort Lesson Modal
+    const [showLessonSortModal, setShowLessonSortModal] = useState(false);
+    const handleCloseLessonSortModal = () => setShowLessonSortModal(false);
+    const handleShowLessonSortModal = (lessons) => {
+        setLessonsData(lessons)
+        setShowLessonSortModal(true);
+    }
+
+    //Sort Chapter Model
+    const [showChapterSortModal, setShowChapterSortModal] = useState(false);
+    const handleCloseChapterSortModal = () => setShowChapterSortModal(false);
+    const handleShowChapterSortModal = (chapters) => {
+        setShowChapterSortModal(true);
     }
 
     const chapterReducer = (state, action) => {
@@ -127,6 +147,37 @@ const ManageChapter = ({ course, params }) => {
 
     }
 
+    const deleteLesson = async (id) => {
+        if (confirm("Are you sure you want to lesson?")) {
+
+            await fetch(`${apiUrl}/lessons/${id}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            })
+                .then(res => res.json())
+                .then(result => {
+                    console.log(result);
+
+                    if (result.status === 200) {
+
+                        setChapters({
+                            type: "UPDATE_CHAPTER",
+                            payload: result.chapter
+                        });
+
+                        toast.success(result.message);
+
+                    } else {
+                        toast.error("Something went wrong");
+                    }
+                })
+        }
+    }
+
     useEffect(() => {
         if (course.chapters) {
             setChapters({ type: "SET_CHAPTER", payload: course.chapters })
@@ -141,8 +192,11 @@ const ManageChapter = ({ course, params }) => {
                     <div className="d-flex">
                         <div className='d-flex justify-content-between w-100'>
                             <h4 className="h5 mb-3">Chapters</h4>
+                            <div>
+                                <Link  onClick={() => handleShowLessonModal()}> <FaPlus size={12} /><strong>Add Lesson</strong></Link>
+                                <Link className='ms-2' onClick={() => handleShowChapterSortModal()}><AiOutlineDrag /><strong>Reorder Chapter</strong></Link>
+                            </div>
 
-                            <Link onClick={() => handleShowLessonModal()}> <FaPlus size={12} /><strong>Add Lesson</strong></Link>
                         </div>
                     </div>
 
@@ -173,16 +227,17 @@ const ManageChapter = ({ course, params }) => {
                         {
                             chapters.map((chapter, index) => {
                                 return (
-                                    <Accordion.Item eventKey={index}>
+                                    <Accordion.Item key={chapter.id}
+                                        eventKey={chapter.id.toString()}>
                                         <Accordion.Header>{chapter.title}</Accordion.Header>
                                         <Accordion.Body>
                                             <div className="row">
                                                 <div className="col-md-12 mt-3">
                                                     <div className='d-flex justify-content-between mb-2 mt-4'>
                                                         <h4 className='h5'>Lesson</h4>
-                                                        <a href="#" className='h6' data-discover="true">
-                                                            <strong>Recorder Lessons</strong>
-                                                        </a>
+                                                        <Link onClick={() => handleShowLessonSortModal(chapter.lesson)} className='h6' data-discover="true">
+                                                            <strong>Reorder Lessons</strong>
+                                                        </Link>
                                                     </div>
                                                 </div>
                                                 <div className="col-md-12">
@@ -209,7 +264,7 @@ const ManageChapter = ({ course, params }) => {
                                                                                 <BsPencilSquare />
                                                                             </Link>
 
-                                                                            <Link className='ms-2 text-danger'>
+                                                                            <Link onClick={() => deleteLesson(lesson.id)} className='ms-2 text-danger'>
                                                                                 <FaTrashAlt />
                                                                             </Link>
 
@@ -257,8 +312,23 @@ const ManageChapter = ({ course, params }) => {
                 course={course}
             />
 
+            <LessonSort
+                showLessonSortModal={showLessonSortModal}
+                handleCloseLessonSortModal={handleCloseLessonSortModal}
+                lessonsData={lessonsData}
+                setChapters={setChapters}
+            />
+
+            <SortChapters
+                showChapterSortModal={showChapterSortModal}
+                handleCloseChapterSortModal={handleCloseChapterSortModal}
+                course={course}
+                setChapters={setChapters}
+            />
+
         </>
     )
 }
 
 export default ManageChapter
+
