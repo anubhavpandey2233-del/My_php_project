@@ -8,9 +8,13 @@ use App\Http\Controllers\front\OutcomeController;
 use App\Http\Controllers\front\RequirementController;
 use App\Http\Controllers\front\ChapterController;
 use App\Http\Controllers\front\LessonController;
+use App\Http\Controllers\front\HomeController;
 
 Route::post('/register',[AccountController::class,'register']);
 Route::post('/login',[AccountController::class,'authenticate']);
+
+Route::get('/fetch-categories',[HomeController::class,'fetchCetogories']);
+Route::get('/fetch-featured-courses',[HomeController::class,'fetchFeaturedCourses']);
 
 
 Route::get('/user', function (Request $request) {
@@ -23,6 +27,8 @@ Route::group(['middleware'=>['auth:sanctum']],function(){
     Route::get('/courses/{id}',[CourseController::class,'show']);
     Route::put('/courses/{id}',[CourseController::class,'update']);
     Route::post('/save-course-image/{id}', [CourseController::class, 'saveCourseImage']);
+     Route::post('/change-course-status/{id}', [CourseController::class, 'changeStatus']);
+    Route::delete('/courses/{id}',[CourseController::class,'destroy']);
 
 
 
@@ -41,6 +47,7 @@ Route::group(['middleware'=>['auth:sanctum']],function(){
     Route::delete('/requirements/{id}', [RequirementController::class, 'destroy']);
     Route::post('/sort-requirements', [RequirementController::class, 'sortRequirements']);
    
+   
 
     //Chapter Routes
     Route::get('/chapters',[ChapterController::class,'index']);
@@ -57,6 +64,11 @@ Route::group(['middleware'=>['auth:sanctum']],function(){
     Route::delete('/lessons/{id}',[LessonController::class,'destroy']);
     Route::post('/save-lesson-video/{id}', [LessonController::class, 'saveVideo']);
     Route::post('/sort-lessons', [LessonController::class, 'sortLessons']);
+
+
+
+     //Lesson Routes
+    Route::get('/my-courses',[AccountController::class,'courses']);
 
 
 });

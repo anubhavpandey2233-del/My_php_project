@@ -310,6 +310,8 @@ const ManageChapter = ({ course, params }) => {
                 showLessonModal={showLessonModal}
                 handleCloseLessonModal={handleCloseLessonModal}
                 course={course}
+                setChapters={setChapters}
+                chapters={chapters}
             />
 
             <LessonSort
@@ -324,6 +326,7 @@ const ManageChapter = ({ course, params }) => {
                 handleCloseChapterSortModal={handleCloseChapterSortModal}
                 course={course}
                 setChapters={setChapters}
+                chapters={chapters}
             />
 
         </>

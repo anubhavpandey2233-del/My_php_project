@@ -10,6 +10,8 @@ use App\Models\Category;
 use App\Models\Level;
 use App\Models\Language;
 use Illuminate\Support\Facades\File;
+use App\Models\Chapter;
+use App\Models\Lesson;
 
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -129,68 +131,146 @@ class CourseController extends Controller
 
     }
 
+    //This method will upload course basic data
+    public function saveCourseImage($id, Request $request){
+    
+        $course = Course::find($id); 
 
-   public function saveCourseImage($id, Request $request)
-{
-    $course = Course::find($id); 
-
-    if ($course == null) {
-        return response()->json([
-            'status' => 404,
-            'message' => 'Course not found.'
-        ], 404);
-    }
-
-    $validator = Validator::make($request->all(), [
-        'image' => 'required|mimes:png,jpg,jpeg,webp'
-    ]);
-
-    if ($validator->fails()) {
-        return response()->json([
-            'status' => 400,
-            'errors' => $validator->errors()
-        ], 400);
-    }
-
-    // Delete old image
-    if ($course->image != "") {
-
-        if (File::exists(public_path('uploads/course/' . $course->image))) {
-            File::delete(public_path('uploads/course/' . $course->image));
+        if ($course == null) {
+            return response()->json([
+                'status' => 404,
+                'message' => 'Course not found.'
+            ], 404);
         }
 
-        if (File::exists(public_path('uploads/course/small/' . $course->image))) {
-            File::delete(public_path('uploads/course/small/' . $course->image));
+        $validator = Validator::make($request->all(), [
+            'image' => 'required|mimes:png,jpg,jpeg,webp'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 400,
+                'errors' => $validator->errors()
+            ], 400);
         }
+
+        // Delete old image
+        if ($course->image != "") {
+
+            if (File::exists(public_path('uploads/course/' . $course->image))) {
+                File::delete(public_path('uploads/course/' . $course->image));
+            }
+
+            if (File::exists(public_path('uploads/course/small/' . $course->image))) {
+                File::delete(public_path('uploads/course/small/' . $course->image));
+            }
+        }
+
+        // Upload image
+        $image = $request->file('image');
+
+        $ext = $image->getClientOriginalExtension();
+        $imageName = time() . '-' . $id . '.' . $ext;
+
+        $image->move(public_path('uploads/course'), $imageName);
+
+        // Create thumbnail
+        $manager = new ImageManager(new Driver());
+
+        $img = $manager->read(public_path('uploads/course/' . $imageName));
+
+        $img->cover(750, 450);
+
+        $img->save(public_path('uploads/course/small/' . $imageName));
+
+        $course->image = $imageName;
+        $course->save();
+
+        return response()->json([
+            'status' => 200,
+            'data' => $course,
+            'message' => 'Image uploaded successfully.'
+        ], 200);
     }
 
-    // Upload image
-    $image = $request->file('image');
 
-    $ext = $image->getClientOriginalExtension();
-    $imageName = time() . '-' . $id . '.' . $ext;
+    //This method will publish/unpublish course
+    public function changeStatus($id, Request $request){
+        $course= Course::find($id);
 
-    $image->move(public_path('uploads/course'), $imageName);
+        if ($course == null) {
+            return response()->json([
+                'status' => 404,
+                'message' => 'Course not found.'
+            ], 404);
+        }
 
-    // Create thumbnail
-    $manager = new ImageManager(new Driver());
+        $course->status=$request->status;
+        $course->save();
 
-    $img = $manager->read(public_path('uploads/course/' . $imageName));
+        $message=($course->status==1) ? 'Course published successfully.' : 'Course unpublished successfully.';
 
-    $img->cover(750, 450);
+        return response()->json([
+            'status' => 200,
+            'course'=>$course,
+            'message' => $message
+        ], 200);
 
-    $img->save(public_path('uploads/course/small/' . $imageName));
+    }
+    
 
-    $course->image = $imageName;
-    $course->save();
+    //This method will delete course
+    public function destroy($id ,Request $request){
+        $course=Course::where('id',$id)
+                    ->where('user_id',$request->user()->id)
+                    ->first();
 
-    return response()->json([
-        'status' => 200,
-        'data' => $course,
-        'message' => 'Image uploaded successfully.'
-    ], 200);
-}
+        if($course==null){
+            return response()->json([
+                'status' => 404,
+                'message' => 'Course not found.'
+            ], 404);
+        }
+        
+        $chapters=Chapter::where('course_id',$course->id)->get();
 
+        if(!empty($chapters)){
+            foreach($chapters as $chapter){
+                $lessons=Lesson::where('chapter_id',$chapter->id)->get();
+                if(!empty($lessons)){
+                    foreach($lessons as $lesson){
+
+                        if ($lesson->video != "") {
+
+                            if (File::exists(public_path('uploads/course/videos/' . $lesson->video))) {
+                                File::delete(public_path('uploads/course/videos/' . $lesson->video));
+                            }
+                        }
+                          $lesson->delete();
+                    }
+                }
+            }
+        }
+
+        if($course->image!=""){
+            if (File::exists(public_path('uploads/course/small/' . $course->image))) {
+                File::delete(public_path('uploads/course/small/' . $course->image));
+            }
+            
+
+            if (File::exists(public_path('uploads/course/' . $course->image))) {
+                File::delete(public_path('uploads/course/' . $course->image));
+            }
+        }
+
+
+        $course->delete();
+
+        return response()->json([
+                'status' => 200,
+                'message' => 'Course deleted successfully.'
+            ], 200);
+    }
 
     
 }

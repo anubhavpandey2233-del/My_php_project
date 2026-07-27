@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 
 
 
-const SortChapters = ({ handleCloseChapterSortModal, showChapterSortModal, course, setChapters }) => {
+const SortChapters = ({ handleCloseChapterSortModal, showChapterSortModal, course, setChapters,chapters}) => {
 
     const [chaptersData, setChaptersData] = useState([]);
 
@@ -47,10 +47,10 @@ const SortChapters = ({ handleCloseChapterSortModal, showChapterSortModal, cours
     }
 
     useEffect(() => {
-        if (course) {
-            setChaptersData(course.chapters)
+        if (chapters) {
+            setChaptersData(chapters)
         }
-    }, [course])
+    }, [chapters])
 
     return (
         <>
