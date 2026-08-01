@@ -28,10 +28,23 @@ function App() {
           <Route path='/login' element={<Login />} />
           <Route path='/register' element={<Register />} />
           <Route path='/account/my-courses' element={<MyCourses />} />
-          <Route path='/account/my-learning' element={<MyLearning />} />
-          <Route path='/account/watch-courses' element={<WatchCourse />} />
           <Route path='/account/change-password' element={<ChangePassword />} />
 
+          <Route path='/account/my-learning' element={
+            <RequiredAuth>
+              <MyLearning />
+            </RequiredAuth>
+          } />
+
+          {/* <Route path='/account/my-learning' element={<MyLearning />} /> */}
+
+
+          <Route path='/account/watch-course/:id'
+            element={
+              <RequiredAuth>
+                <WatchCourse />
+              </RequiredAuth>
+            } />
 
           <Route path='/account/dashboard' element={
             <RequiredAuth>

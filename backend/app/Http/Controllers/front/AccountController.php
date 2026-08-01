@@ -9,54 +9,58 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Activity;
+use App\Models\Chapter;
+use App\Models\Lesson;
 
 
 class AccountController extends Controller
 {
     public function register(Request $request){
 
-       $validator = Validator::make($request->all(), [
-    'name' => 'required|string|min:5|max:50',
+                $validator = Validator::make($request->all(), [
+                'name' => 'required|string|min:5|max:50',
 
-    'email' => [
-        'required',
-        'email:rfc,dns',
-        'unique:users,email',
-        'max:255'
-    ],
+                'email' => [
+                    'required',
+                    'email:rfc,dns',
+                    'unique:users,email',
+                    'max:255'
+                ],
 
-    'password' => [
-        'required',
-        'string',
-        'min:8',
-        'max:20',
-        'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/'
-    ]
-],[
-    'email.email' => 'Please enter a valid email address.',
-    'email.unique' => 'This email is already registered.',
+                'password' => [
+                    'required',
+                    'string',
+                    'min:8',
+                    'max:20',
+                    'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/'
+                ]
+            ],[
+                'email.email' => 'Please enter a valid email address.',
+                'email.unique' => 'This email is already registered.',
 
-    'password.min' => 'Password must be at least 8 characters.',
-    'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character.'
-]);
-        //This will return validation errors
-        if($validator->fails()){
-            return response()->json([
-                'status'=>400,
-                'errors'=>$validator->errors()
-            ],400);
-        }
-        //Now save user into in database
-        $user=new User();
-        $user->name=$request->name;
-        $user->email=$request->email;
-        $user->password=Hash::make($request->password);
-        $user->save();
+                'password.min' => 'Password must be at least 8 characters.',
+                'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character.'
+            ]);
+                    //This will return validation errors
+                    if($validator->fails()){
+                        return response()->json([
+                            'status'=>400,
+                            'errors'=>$validator->errors()
+                        ],400);
+                    }
+                    //Now save user into in database
+                    $user=new User();
+                    $user->name=$request->name;
+                    $user->email=$request->email;
+                    $user->password=Hash::make($request->password);
+                    $user->save();
 
-        return response()->json([
-            'status'=>200,
-            'message'=>'User registered successfully.'
-        ],200);
+                    return response()->json([
+                        'status'=>200,
+                        'message'=>'User registered successfully.'
+                    ],200);
     }
 
        public function authenticate(Request $request){
@@ -112,4 +116,92 @@ class AccountController extends Controller
             'courses'=>$courses
         ],200);
       }
+
+
+    public function enrollments(Request $request){
+
+            $enrollments=Enrollment::where('user_id',$request->user()->id)
+                            ->with('course','course.level') 
+                            ->get();
+
+            return response()->json([
+                'status'=>200,
+                'data'=>$enrollments
+            ],200);
+
+    }
+
+
+    public function course($id,Request $request){
+        
+        $count=Enrollment::where([
+            'user_id'=>$request->user()->id,
+            'course_id'=>$id
+        ])->count();
+
+        if($count==0){
+            return response()->json([
+                'status'=>404,
+                'message'=>"You can not access this course"
+            ],404);
+        }
+
+         $course=Course::where('id',$id)
+                ->withCount('chapters')
+                ->with([
+                    'category',
+                    'level',
+                    'language',
+                    'chapters'=>function($query){
+                        $query->withCount(['lessons'=>function($q){
+                            $q->where('status',1);
+                            $q->whereNotNull('video');
+                        }]);
+                        $query->withSum(['lessons'=>function($q){
+                            $q->where('status',1);
+                            $q->whereNotNull('video');
+                        }],'duration');
+                    },
+                    'chapters.lessons'=>function($q){
+                        $q->where('status',1);
+                        $q->whereNotNull('video');
+                    },
+                ])
+                ->first();
+
+        //if no activity saved then show first lesson of first chapter
+
+        $activityCount=Activity::where([
+                    'user_id'=>$request->user()->id,
+                    'course_id'=>$id
+                ])->count();
+
+                if($activityCount == 0){
+
+                    $chapter=Chapter::where('course_id',$id)
+                            ->orderBy('sort_order','ASC')
+                            ->first();
+
+                    $lesson=Lesson::where('chapter_id',$chapter->id)
+                            ->where('status',1)
+                            ->whereNotNull('video')
+                            ->orderBy('sort_order','ASC')
+                            ->first();
+
+                    $activity=  new Activity();
+                    $activity->course_id=$id;
+                    $activity->user_id=$request->user()->id;
+                    $activity->chapter_id=$chapter->id;
+                    $activity->lesson_id=$lesson->id;
+                    $activity->is_last_watched="yes";
+                    $activity->save();
+                }
+
+        return response()->json([
+            'status'=>200,
+            'data'=>$course,
+        ],200);
+    }
+
+      
 } 

@@ -3,11 +3,14 @@ import Layout from '../Common/Layout'
 import { Rating } from 'react-simple-star-rating'
 import ReactPlayer from 'react-player'
 import { Accordion, Badge, ListGroup, Card } from "react-bootstrap";
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { apiUrl, convertMinutesToHours } from '../Common/Config';
 import { LuMonitorStop } from "react-icons/lu";
 import { Link } from 'react-router-dom';
 import Loading from '../Common/Loading';
+import FreePreview from '../Common/FreePreview';
+import { token } from '../Common/Config';
+import toast from 'react-hot-toast';
 
 
 const Detail = () => {
@@ -15,10 +18,20 @@ const Detail = () => {
   const [rating, setRating] = useState(4.0)
   const [loading, setLoading] = useState(true)
   const [course, setCourse] = useState(null)
+  const [freeLesson, setFreeLesson] = useState(null)
   const params = useParams();
+  const navigate=useNavigate();
 
 
+  const [show, setShow] = useState(false);
 
+  const handleClose = () => setShow(false);
+  const handleShow = (lesson) => {
+    setShow(true);
+    setFreeLesson(lesson)
+    console.log("Preview clicked");
+    console.log("Lesson:", lesson);
+  }
   const fetchCourse = (data) => {
     setLoading(true)
 
@@ -31,7 +44,7 @@ const Detail = () => {
     })
       .then(res => res.json())
       .then(result => {
-       
+
         setLoading(false)
 
 
@@ -45,6 +58,43 @@ const Detail = () => {
   }
 
 
+  const enrollCourse =async(data) => {
+
+    var data={
+      course_id:params.id
+    }
+
+    await fetch(`${apiUrl}/enroll-course`, {
+      method: "POSt",
+      headers: {
+        'Content-type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization':`Bearer ${token}`
+      },
+      body:JSON.stringify(data)
+    })
+      .then(async res => {
+        const result=await res.json();
+        return {
+          status:res.status,
+          data:result
+        }
+      })
+      .then(({status,data}) => { 
+        if(status==200){
+          toast.success(data.message)
+        } else if(status==401){
+          toast.error("Please login to enroll in this course")
+          navigate('/login')
+        } else{
+          toast.error(data.message)
+        }
+
+      });
+
+  }
+
+
   useEffect(() => {
     fetchCourse()
   }, [])
@@ -52,11 +102,18 @@ const Detail = () => {
   return (
     <Layout>
       {
-        loading == true && <div className='mt-5 '><Loading/></div>
+        freeLesson && <FreePreview
+          show={show}
+          handleClose={handleClose}
+          freeLesson={freeLesson}
+        />
+      }
+      {
+        loading == true && <div className='mt-5 '><Loading /></div>
       }
       {
 
-       loading == false && course &&
+        loading == false && course &&
 
         <div className='container pb-5 pt-3'>
           <nav aria-label="breadcrumb">
@@ -145,6 +202,9 @@ const Detail = () => {
                 <div className='col-md-12 mt-4'>
                   <div className='border bg-white rounded-3 p-4'>
                     <h3 className="h4 mb-3">Course Structure</h3>
+                    <div>
+                      {course.chapters_count}Chapters . {course.total_lessons}Lectures . {convertMinutesToHours(course.total_duration)}
+                    </div>
                     <Accordion defaultActiveKey="0" id="courseAccordion">
                       {
                         course.chapters && course.chapters.map((chapter, index) => {
@@ -177,7 +237,7 @@ const Detail = () => {
                                                   lesson.is_free_preview == 'yes' &&
 
                                                   < Badge bg="primary">
-                                                    <Link className="text-white text-decoration-none">Preview</Link>
+                                                    <Link onClick={() => handleShow(lesson)} className="text-white text-decoration-none">Preview</Link>
                                                   </Badge>
 
                                                 }
@@ -255,8 +315,8 @@ const Detail = () => {
 
                   {/* Buttons */}
                   <div className="mt-4">
-                    <button className="btn btn-primary w-100">
-                      <i className="bi bi-ticket"></i> Buy Now
+                    <button onClick={()=>enrollCourse()} className="btn btn-primary w-100">
+                      <i className="bi bi-ticket"></i> Enroll Now
                     </button>
                   </div>
                 </Card.Body>

@@ -73,6 +73,10 @@ Route::group(['middleware'=>['auth:sanctum']],function(){
 
      //Lesson Routes
     Route::get('/my-courses',[AccountController::class,'courses']);
+    Route::get('/enrollments',[AccountController::class,'enrollments']);
+    Route::post('/enroll-course',[HomeController::class,'enroll']);
+    Route::get('/enroll/{id}',[AccountController::class,'course']);
 
 
+    
 });
