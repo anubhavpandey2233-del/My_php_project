@@ -63,21 +63,21 @@ class AccountController extends Controller
                     ],200);
     }
 
-       public function authenticate(Request $request){
-         $validator = Validator::make($request->all(), [
-           'email' => [
-            'required',
-             'email:rfc,dns',
-            'max:255'
-            ],
+    public function authenticate(Request $request){
+        $validator = Validator::make($request->all(), [
+        'email' => [
+        'required',
+            'email:rfc,dns',
+        'max:255'
+        ],
 
-         'password' => [
-             'required',
-             'string',
-             'min:8',
-             'max:20',
-             'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/'
-            ]
+        'password' => [
+            'required',
+            'string',
+            'min:8',
+            'max:20',
+            'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/'
+        ]
         ]);
         //This will return validation errors
         if($validator->fails()){
@@ -98,24 +98,24 @@ class AccountController extends Controller
                 'id'=>Auth::user()->id
             ],200);
         } else{
-             return response()->json([
+                return response()->json([
                 'status'=>401,
                 'message'=>'Either email/password is incorrect.'
             ],401);
         }
-       }
+    }
 
 
 
-       public function courses(Request $request){
-        $courses=Course::where('user_id',$request->user()->id)
-            ->with('level')
-            ->get();
-        return response()->json([
-            'status'=>200,
-            'courses'=>$courses
-        ],200);
-      }
+    public function courses(Request $request){
+    $courses=Course::where('user_id',$request->user()->id)
+        ->with('level')
+        ->get();
+    return response()->json([
+        'status'=>200,
+        'courses'=>$courses
+    ],200);
+    }
 
 
     public function enrollments(Request $request){
@@ -147,61 +147,192 @@ class AccountController extends Controller
         }
 
          $course=Course::where('id',$id)
-                ->withCount('chapters')
-                ->with([
-                    'category',
-                    'level',
-                    'language',
-                    'chapters'=>function($query){
-                        $query->withCount(['lessons'=>function($q){
-                            $q->where('status',1);
-                            $q->whereNotNull('video');
-                        }]);
-                        $query->withSum(['lessons'=>function($q){
-                            $q->where('status',1);
-                            $q->whereNotNull('video');
-                        }],'duration');
-                    },
-                    'chapters.lessons'=>function($q){
+            ->withCount('chapters')
+            ->with([
+                'category',
+                'level',
+                'language',
+                'chapters'=>function($query){
+                    $query->withCount(['lessons'=>function($q){
                         $q->where('status',1);
                         $q->whereNotNull('video');
-                    },
-                ])
-                ->first();
+                    }]);
+                    $query->withSum(['lessons'=>function($q){
+                        $q->where('status',1);
+                        $q->whereNotNull('video');
+                    }],'duration');
+                },
+                'chapters.lessons'=>function($q){
+                    $q->where('status',1);
+                    $q->whereNotNull('video');
+                },
+            ])
+            ->first();
+
+            $totalLessons=$course->chapters->sum('lessons_count');
+
+        $activeLesson=collect();
 
         //if no activity saved then show first lesson of first chapter
 
         $activityCount=Activity::where([
-                    'user_id'=>$request->user()->id,
-                    'course_id'=>$id
-                ])->count();
+            'user_id'=>$request->user()->id,
+            'course_id'=>$id
+        ])->count();
 
-                if($activityCount == 0){
+        if($activityCount == 0){
 
-                    $chapter=Chapter::where('course_id',$id)
-                            ->orderBy('sort_order','ASC')
-                            ->first();
+            $chapter=Chapter::where('course_id',$id)
+                        ->orderBy('sort_order','ASC')
+                        ->first();
 
-                    $lesson=Lesson::where('chapter_id',$chapter->id)
-                            ->where('status',1)
-                            ->whereNotNull('video')
-                            ->orderBy('sort_order','ASC')
-                            ->first();
+            $lesson=Lesson::where('chapter_id',$chapter->id)
+                    ->where('status',1)
+                    ->whereNotNull('video')
+                    ->orderBy('sort_order','ASC')
+                    ->first();
 
-                    $activity=  new Activity();
-                    $activity->course_id=$id;
-                    $activity->user_id=$request->user()->id;
-                    $activity->chapter_id=$chapter->id;
-                    $activity->lesson_id=$lesson->id;
-                    $activity->is_last_watched="yes";
-                    $activity->save();
-                }
+            $activity=  new Activity();
+            $activity->course_id=$id;
+            $activity->user_id=$request->user()->id;
+            $activity->chapter_id=$chapter->id;
+            $activity->lesson_id=$lesson->id;
+            $activity->is_last_watched="yes";
+            $activity->save();
+
+            $activeLesson=$lesson;
+        } else {
+            $activity=Activity::where([
+                'user_id'=>$request->user()->id,
+                'course_id'=>$id,
+                'is_last_watched'=>'yes'
+            ])->first();  
+
+
+        $activeLesson=Lesson::where('id',$activity->lesson_id)
+                    ->first();
+        }
+
+        //Fetch lessosn which are completed
+        $completedLessons=Activity::where([
+                'user_id'=>$request->user()->id,
+                'course_id'=>$id,
+                'is_completed'=>'yes'
+            ])
+                ->pluck('lesson_id') 
+                ->toArray();
+
+
+
+        $completedLessonsCount=Activity::where([
+                'user_id'=>$request->user()->id,
+                'course_id'=>$id,
+                'is_completed'=>'yes'
+            ])
+                ->count();
+
+
+        $progress=round(($completedLessonsCount/$totalLessons)*100);
 
         return response()->json([
             'status'=>200,
             'data'=>$course,
+            'progress'=>$progress,
+            'activeLesson'=>$activeLesson,
+            'completedLessons'=>$completedLessons
         ],200);
     }
 
-      
+    
+    public function saveUserActivity(Request $request){
+
+        Activity::where([
+                    'user_id'=>$request->user()->id,
+                    'course_id'=>$request->course_id
+                ])->update(['is_last_watched'=>'no']);
+
+        Activity::updateOrInsert(
+            [
+                'user_id'=>$request->user()->id,
+                'course_id'=>$request->course_id,
+                'lesson_id'=>$request->lesson_id,
+                'chapter_id'=>$request->chapter_id,
+            ],
+            [
+               'is_last_watched'=>'yes' 
+            ]
+        );
+
+        return response()->json([
+            'status'=>200,
+            'message'=>"User activity saved successfully.",
+        ],200);
+        
+    }
+
+
+    public function markAsComplete(Request $request){
+        Activity::where(
+            [
+                'user_id'=>$request->user()->id,
+                'course_id'=>$request->course_id,
+                'lesson_id'=>$request->lesson_id,
+                'chapter_id'=>$request->chapter_id,
+            ])->update(
+                 [
+                    'is_completed'=>'yes' 
+                ]
+            );
+
+            //Fetch lessosn which are completed
+            $completedLessons=Activity::where([
+                    'user_id'=>$request->user()->id,
+                    'course_id'=>$request->course_id,
+                    'is_completed'=>'yes'
+                ])
+                    ->pluck('lesson_id') 
+                    ->toArray();
+
+            
+            $completedLessonCount=Activity::where([
+                    'user_id'=>$request->user()->id,
+                    'course_id'=>$request->course_id,
+                    'is_completed'=>'yes'
+                ])
+                    ->count();
+
+
+            $course=Course::where('id',$request->course_id)
+            ->withCount('chapters')
+            ->with([
+                'chapters'=>function($query){
+                    $query->withCount(['lessons'=>function($q){
+                        $q->where('status',1);
+                        $q->whereNotNull('video');
+                    }]);
+                    $query->withSum(['lessons'=>function($q){
+                        $q->where('status',1);
+                        $q->whereNotNull('video');
+                    }],'duration');
+                },
+                'chapters.lessons'=>function($q){
+                    $q->where('status',1);
+                    $q->whereNotNull('video');
+                },
+            ])
+            ->first();
+
+            $totalLessons=$course->chapters->sum('lessons_count');
+
+            $progress=round(($completedLessonsCount/$totalLessons)*100);
+
+            return response()->json([
+                'status'=>200,
+                'completedLessons'=>$completedLessons,
+                'progress'=>$progress,
+                'message'=>"Lesson marked as completed successfully.",
+            ],200);
+        
+    }
+
 } 

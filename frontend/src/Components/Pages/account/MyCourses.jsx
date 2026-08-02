@@ -26,7 +26,7 @@ const MyCourses = () => {
                 setLoading(false)
                 if (result.status == 200) {
                     setCourses(result.courses)
-                    console.log(result);
+                     console.log(result);
 
                 } else {
                     console.log("Something went wrong");
@@ -59,6 +59,7 @@ const MyCourses = () => {
     }
 
     useEffect(() => {
+        console.log("useEffect running");
         fetchCourses()
     }, [])
 
