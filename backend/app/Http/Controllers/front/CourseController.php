@@ -87,7 +87,7 @@ class CourseController extends Controller
 
 
     //This method will update course basic data 
-     public function update(Request $request,$id){
+    public function update(Request $request,$id){
 
      $course=Course::find($id);
 
