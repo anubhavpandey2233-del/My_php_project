@@ -15,7 +15,7 @@ class LessonController extends Controller
    //This method will store/save a Lesson
     public function store(Request $request){
         $validator=Validator::make($request->all(),[
-            'chapter'=>'required',
+            'chapter_id'=>'required',
             'lesson'=>'required',
         ]);
 
@@ -26,7 +26,7 @@ class LessonController extends Controller
             ],400);
         }
         $lesson=new Lesson();
-        $lesson->chapter_id=$request->chapter;
+        $lesson->chapter_id=$request->chapter_id;
         $lesson->title = $request->lesson;
         $lesson->sort_order=1000;
         $lesson->status=$request->status;
@@ -86,7 +86,7 @@ class LessonController extends Controller
         $lesson->is_free_preview = ($request->free_preview==false) ? 'no' : 'yes';
         $lesson->duration = $request->duration;
         $lesson->description = $request->description;
-         $lesson->status=$request->status;
+        $lesson->status=$request->status;
         $lesson->save();
 
         return response()->json([
@@ -96,7 +96,7 @@ class LessonController extends Controller
         ],200);
     }
 
-    //This method will delete a Chapter
+    //This method will delete a Lesson
     public function destroy($id){
 
      $lesson=Lesson::find($id);
@@ -104,7 +104,7 @@ class LessonController extends Controller
         if($lesson==null){
             return response()->json([
                 'status'=>404,
-                'message'=>'lesson not found'
+                'message'=>'Lesson not found'
             ],404);
         }
         $chapterId=$lesson->chapter_id;

@@ -13,7 +13,9 @@ class ChapterController extends Controller
     // This method will return all chapter of a course
     public function index(Request $request)
     {
-        $chapters = Chapter::all();
+        $chapters = Chapter::where('course_id',$request->course_id)
+                    ->orderBy('sort_order')
+                    ->get();
 
         return response()->json([
             'status'=>200,
@@ -75,7 +77,7 @@ class ChapterController extends Controller
         $chapter->title=$request->chapter;
         $chapter->save();
 
-         $chapter->load('lesson');
+        // $chapter->load('lesson');
 
         return response()->json([
             'status'=>200,

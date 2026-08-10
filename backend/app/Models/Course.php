@@ -9,7 +9,7 @@ class Course extends Model
     protected $appends =['course_small_image'];
 
     function getCourseSmallImageAttribute(){
-        if($this->image==""){
+        if($this->image==""){ 
             return "";
         } 
         return asset('uploads/course/small/'.$this->image);

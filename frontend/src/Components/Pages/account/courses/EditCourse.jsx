@@ -92,6 +92,8 @@ const EditCourse = () => {
         })
             .then(res => res.json())
             .then(result => {
+                console.log(result );
+                
                 setLoading(false)
                 if (result.status == 200) {
                     setCategories(result.categories);

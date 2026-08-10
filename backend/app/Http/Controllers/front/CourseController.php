@@ -55,7 +55,7 @@ class CourseController extends Controller
     }
 
     public function show($id){
-        $course=Course::with(['chapters','chapters.lesson'])->find($id);
+        $course=Course::with('chapters')->find($id);
 
         if($course==null){
             return response()->json([

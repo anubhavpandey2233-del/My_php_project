@@ -21,6 +21,8 @@ const ManageChapter = ({ course, params }) => {
 
 
     const [loading, setLoading] = useState(false);
+   
+
     const [chapterData, setChapterData] = useState([]);
     const [lessonsData, setLessonsData] = useState([]);
 
@@ -59,7 +61,7 @@ const ManageChapter = ({ course, params }) => {
     const chapterReducer = (state, action) => {
 
         switch (action.type) {
-            case "SET_CHAPTER":
+            case "SET_CHAPTERS":
                 return action.payload;
 
             case "ADD_CHAPTER":
@@ -103,7 +105,7 @@ const ManageChapter = ({ course, params }) => {
                 if (result.status === 200) {
                     setChapters({
                         type: "ADD_CHAPTER",
-                        payload: result.data
+                        payload: result.data   
                     });
 
                     toast.success(result.message);
@@ -180,7 +182,7 @@ const ManageChapter = ({ course, params }) => {
 
     useEffect(() => {
         if (course.chapters) {
-            setChapters({ type: "SET_CHAPTER", payload: course.chapters })
+            setChapters({ type: "SET_CHAPTERS", payload: course.chapters })
         }
     }, [course.chapters])
 
