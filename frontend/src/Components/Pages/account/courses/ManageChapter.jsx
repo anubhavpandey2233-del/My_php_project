@@ -244,7 +244,7 @@ const ManageChapter = ({ course, params }) => {
                                                 </div>
                                                 <div className="col-md-12">
                                                     {
-                                                        chapter.lesson && chapter.lesson.map(lesson => {
+                                                        chapter.lessons && chapter.lessons.map(lesson => {
                                                             // console.log(chapter.lesson);
                                                             return (
                                                                 <div className='card shadow px-3 py-2 mb-2'>
@@ -256,6 +256,8 @@ const ManageChapter = ({ course, params }) => {
 
                                                                             {
                                                                                 lesson.duration > 0 && <small className='fw-bold text-muted me-2'>20 Mins</small>
+                                                                                
+                                                                                
                                                                             }
                                                                             {
                                                                                 lesson.is_free_preview == 'yes' && <span className='badge bg-success'>Preview</span>
@@ -279,8 +281,6 @@ const ManageChapter = ({ course, params }) => {
                                                     }
                                                 </div>
                                             </div>
-
-
 
                                             <div className="col-md-12 mt-3">
                                                 <div className="d-flex">

@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 
 
 
-const CreateLesson = ({ course, showLessonModal, handleCloseLessonModal,chapters }) => {
+const CreateLesson = ({ course, showLessonModal, handleCloseLessonModal}) => {
 
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -62,7 +62,7 @@ const CreateLesson = ({ course, showLessonModal, handleCloseLessonModal,chapters
                                 className={`form-select ${errors.chapter && 'is-invalid'}`}>
                                 <option value="">Select a Chapter</option>
                                 {
-                                    chapters && chapters.map(chapter => {
+                                    course.chapters && course.chapters.map(chapter => {
                                         return (
                                             <option value={chapter.id}>{chapter.title}</option>
                                         )

@@ -134,7 +134,7 @@ const EditLesson = ({ placeholder }) => {
                                                             {
                                                             ...register('lesson', {
                                                                 required: "The title field is required"
-                                                            })
+                                                               })
                                                             }
                                                             type="text"
                                                             className={`form-control ${errors.lesson && 'is-invalid'}`}

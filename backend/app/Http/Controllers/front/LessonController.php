@@ -15,7 +15,7 @@ class LessonController extends Controller
    //This method will store/save a Lesson
     public function store(Request $request){
         $validator=Validator::make($request->all(),[
-            'chapter_id'=>'required',
+            'chapter'=>'required',
             'lesson'=>'required',
         ]);
 
@@ -26,7 +26,7 @@ class LessonController extends Controller
             ],400);
         }
         $lesson=new Lesson();
-        $lesson->chapter_id=$request->chapter_id;
+        $lesson->chapter_id=$request->chapter;
         $lesson->title = $request->lesson;
         $lesson->sort_order=1000;
         $lesson->status=$request->status;
