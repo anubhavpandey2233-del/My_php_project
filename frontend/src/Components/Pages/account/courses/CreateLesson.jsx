@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 
 
 
-const CreateLesson = ({ course, showLessonModal, handleCloseLessonModal}) => {
+const CreateLesson = ({ course, showLessonModal, handleCloseLessonModal, setChapters }) => {
 
     const [loading, setLoading] = useState(false);
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
@@ -27,12 +27,15 @@ const CreateLesson = ({ course, showLessonModal, handleCloseLessonModal}) => {
             .then(result => {
                 setLoading(false)
                 if (result.status == 200) {
-                    // setChapters({ type: "UPDATE_CHAPTER", payload: result.data })
+                    setChapters({
+                        type: "ADD_LESSON",
+                        payload: result.data
+                    });
                     toast.success(result.message)
                     reset({
-                        chapter:'',
-                        lesson:'',
-                        status:1
+                        chapter: '',
+                        lesson: '',
+                        status: 1
                     })
                     handleCloseLessonModal()
                 } else {
@@ -123,4 +126,3 @@ const CreateLesson = ({ course, showLessonModal, handleCloseLessonModal}) => {
 
 export default CreateLesson
 
-                              

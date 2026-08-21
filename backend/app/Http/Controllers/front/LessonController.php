@@ -110,7 +110,7 @@ class LessonController extends Controller
         $chapterId=$lesson->chapter_id;
         $lesson->delete();
 
-        $chapter=Chapter::where('id',$chapterId)->with('lesson')->first();
+        $chapter=Chapter::where('id',$chapterId)->with('lessons')->first();
 
         return response()->json([
             'status'=>200,

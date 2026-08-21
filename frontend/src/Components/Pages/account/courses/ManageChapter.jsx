@@ -58,29 +58,46 @@ const ManageChapter = ({ course, params }) => {
         setShowChapterSortModal(true);
     }
 
-    const chapterReducer = (state, action) => {
+  const chapterReducer = (state, action) => {
 
-        switch (action.type) {
-            case "SET_CHAPTERS":
-                return action.payload;
+    switch (action.type) {
 
-            case "ADD_CHAPTER":
-                return [...state, action.payload]
+        case "SET_CHAPTERS":
+            return action.payload;
 
-            case "UPDATE_CHAPTER":
-                return state.map(chapter => {
-                    if (chapter.id === action.payload.id) {
-                        return action.payload;
-                    }
-                    return chapter;
-                });
+        case "ADD_CHAPTER":
+            return [...state, action.payload];
 
-            case "DELETE_CHAPTER":
-                return state.filter(chapter => chapter.id != action.payload)
-            default:
-                return state;
-        }
+        case "UPDATE_CHAPTER":
+            return state.map(chapter => {
+                if (chapter.id === action.payload.id) {
+                    return action.payload;
+                }
+                return chapter;
+            });
+
+        case "DELETE_CHAPTER":
+            return state.filter(chapter => chapter.id != action.payload);
+
+        case "ADD_LESSON":
+            return state.map(chapter => {
+                if (chapter.id == action.payload.chapter_id) {
+                    return {
+                        ...chapter,
+                        lessons: [
+                            ...(chapter.lessons || []),
+                            action.payload
+                        ]
+                    };
+                }
+
+                return chapter;
+            });
+
+        default:
+            return state;
     }
+}
 
     const [chapters, setChapters] = useReducer(chapterReducer, []);
 
@@ -150,7 +167,7 @@ const ManageChapter = ({ course, params }) => {
     }
 
     const deleteLesson = async (id) => {
-        if (confirm("Are you sure you want to lesson?")) {
+        if (confirm("Are you sure you want to delete?")) {
 
             await fetch(`${apiUrl}/lessons/${id}`, {
                 method: "DELETE",
@@ -247,7 +264,7 @@ const ManageChapter = ({ course, params }) => {
                                                         chapter.lessons && chapter.lessons.map(lesson => {
                                                             // console.log(chapter.lesson);
                                                             return (
-                                                                <div className='card shadow px-3 py-2 mb-2'>
+                                                                <div key={lesson.id} className='card shadow px-3 py-2 mb-2'>
                                                                     <div className="row">
                                                                         <div className="col-md-7">
                                                                             {lesson.title}
