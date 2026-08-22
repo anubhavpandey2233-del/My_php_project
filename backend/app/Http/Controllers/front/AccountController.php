@@ -13,6 +13,7 @@ use App\Models\Enrollment;
 use App\Models\Activity;
 use App\Models\Chapter;
 use App\Models\Lesson;
+use App\Models\Review;
 
 
 class AccountController extends Controller
@@ -105,18 +106,15 @@ class AccountController extends Controller
         }
     }
 
-
-
     public function courses(Request $request){
-    $courses=Course::where('user_id',$request->user()->id)
-        ->with('level')
-        ->get();
-    return response()->json([
-        'status'=>200,
-        'courses'=>$courses
-    ],200);
+        $courses=Course::where('user_id',$request->user()->id)
+            ->with('level')
+            ->get();
+        return response()->json([
+            'status'=>200,
+            'courses'=>$courses
+        ],200);
     }
-
 
     public function enrollments(Request $request){
 
@@ -130,7 +128,6 @@ class AccountController extends Controller
             ],200);
 
     }
-
 
     public function course($id,Request $request){
         
@@ -242,7 +239,6 @@ class AccountController extends Controller
             'completedLessons'=>$completedLessons
         ],200);
     }
-
     
     public function saveUserActivity(Request $request){
 
@@ -269,7 +265,6 @@ class AccountController extends Controller
         ],200);
         
     }
-
 
     public function markAsComplete(Request $request){
         Activity::where(
@@ -322,9 +317,11 @@ class AccountController extends Controller
             ])
             ->first();
 
-            $totalLessons=$course->chapters->sum('lessons_count');
+            $totalLessons = $course->chapters->sum('lessons_count');
 
-            $progress=round(($completedLessonsCount/$totalLessons)*100);
+            $progress = $totalLessons > 0
+                ? round(($completedLessonCount / $totalLessons) * 100)
+                : 0;
 
             return response()->json([
                 'status'=>200,
@@ -334,5 +331,41 @@ class AccountController extends Controller
             ],200);
         
     }
+
+   public function saveRating(Request $request)
+{
+    $course = Course::find($request->course_id);
+
+    if ($course == null) {
+        return response()->json([
+            'status' => 404,
+            'message' => 'Course not found'
+        ], 404);
+    }
+
+    $count = Review::where('course_id', $request->course_id)
+        ->where('user_id', $request->user()->id)
+        ->count();
+
+    if ($count > 0) {
+        return response()->json([
+            'status' => 400,
+            'message' => 'You already rated this course'
+        ], 400);
+    }
+
+    $review = new Review();
+    $review->comment = $request->comment;
+    $review->rating = $request->rating;
+    $review->user_id = $request->user()->id;
+    $review->course_id = $request->course_id;
+    $review->status = 1;
+    $review->save();
+
+    return response()->json([
+        'status' => 200,
+        'message' => 'Thanks for your feedback.'
+    ], 200);
+}
 
 } 

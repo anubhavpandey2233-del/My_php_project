@@ -48,8 +48,7 @@ const MyCourses = () => {
                 .then(res => res.json())
                 .then(result => {
                     if (result.status == 200) {
-                        const newCourses=courses.filter(courses=>course.id!=id)
-                        setCourses(newCourses)
+                        setCourses(courses.filter(course => course.id !== id));
                     } else {
                         console.log("Something went wrong");
 

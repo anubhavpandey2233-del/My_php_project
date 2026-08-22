@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 
 const CourseEnrolled = ({ enrollment }) => {
     return (
@@ -54,8 +55,10 @@ const CourseEnrolled = ({ enrollment }) => {
                 <div className="card-footer bg-white">
                     <div className="d-flex py-2 justify-content-between align-items-center">
                         <div className="add-to-cart">
-                            <a href={`/account/watch-course/${enrollment.course_id}`} className="btn btn-primary" >Watch Now</a>
+                            <Link to={`/account/watch-course/${enrollment.course_id}`} className="btn btn-primary" >Watch Now</Link>
                         </div>
+
+                        <Link to={`/account/leave-rating/${enrollment.course_id}`}>Leave Rating</Link>
                     </div>
                 </div>
             </div>

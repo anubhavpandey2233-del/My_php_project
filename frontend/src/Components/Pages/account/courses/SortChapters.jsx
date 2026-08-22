@@ -36,7 +36,7 @@ const SortChapters = ({ handleCloseChapterSortModal, showChapterSortModal, cours
             .then(res => res.json())
             .then(result => {
                 if (result.status == 200) {
-                    setChapters({type:"SET_CHAPTER", payload:result.chapters})
+                    setChapters({type:"SET_CHAPTERS", payload:result.chapters})
                     toast.success(result.message)
                 } else {
                     console.log("Something went wrong");

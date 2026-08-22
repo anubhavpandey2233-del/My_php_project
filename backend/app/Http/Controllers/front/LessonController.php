@@ -170,21 +170,33 @@ class LessonController extends Controller
     }
 
     //This method will sort lessons
-    public function sortLessons(Request $request){
-        $chapterId='';
-        if(!empty($request->lessons)){
-            foreach($request->lessons as $key=>$lesson){
-                $chapterId=$lesson['chapter_id'];
-                Lesson::where('id',$lesson['id'])->update(['sort_order'=>$key]);
-            }
-        }
+    public function sortLessons(Request $request) {
+        if (!empty($request->lessons)) {
 
-          $chapter=Chapter::where('id',$chapterId)->with('lesson')->first();
+            foreach ($request->lessons as $key => $lesson) {
+
+                Lesson::where('id', $lesson['id'])
+                    ->update([
+                        'sort_order' => $key
+                    ]);
+            }
+
+            $chapterId = $request->lessons[0]['chapter_id'];
+
+            $chapter = Chapter::where('id', $chapterId)
+                ->with('lessons')
+                ->first();
 
             return response()->json([
-                'status'=>200,
-                'chapter'=> $chapter,
-                'message'=>'Order updated successfully',
-        ],200);
+                'status' => 200,
+                'chapter' => $chapter,
+                'message' => 'Order updated successfully',
+            ], 200);
+        }
+
+        return response()->json([
+            'status' => 400,
+            'message' => 'No lessons found',
+        ], 400);
     }
 }

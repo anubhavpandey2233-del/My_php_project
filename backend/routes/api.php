@@ -78,7 +78,8 @@ Route::group(['middleware'=>['auth:sanctum']],function(){
     Route::get('/enroll/{id}',[AccountController::class,'course']);
     Route::post('/save-activity',[AccountController::class,'saveUserActivity']);
     Route::post('/mark-as-complete',[AccountController::class,'markAsComplete']);
+    Route::post('/leave-rating',[AccountController::class,'saveRating']);
 
-
+    
     
 });

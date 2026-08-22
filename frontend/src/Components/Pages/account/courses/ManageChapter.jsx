@@ -254,7 +254,7 @@ const ManageChapter = ({ course, params }) => {
                                                 <div className="col-md-12 mt-3">
                                                     <div className='d-flex justify-content-between mb-2 mt-4'>
                                                         <h4 className='h5'>Lesson</h4>
-                                                        <Link onClick={() => handleShowLessonSortModal(chapter.lesson)} className='h6' data-discover="true">
+                                                        <Link onClick={() => handleShowLessonSortModal(chapter.lessons)} className='h6' data-discover="true">
                                                             <strong>Reorder Lessons</strong>
                                                         </Link>
                                                     </div>

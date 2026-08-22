@@ -15,6 +15,7 @@ import RequiredAuth from './Components/Common/RequiredAuth'
 import CreateCourse from './Components/Pages/account/courses/CreateCourse'
 import EditCourse from './Components/Pages/account/courses/EditCourse';
 import EditLesson from './Components/Pages/account/courses/EditLesson'
+import LeaveRating from './Components/Pages/account/courses/LeaveRating'
 
 function App() {
 
@@ -43,6 +44,14 @@ function App() {
             element={
               <RequiredAuth>
                 <WatchCourse />
+              </RequiredAuth>
+            } />
+
+
+            <Route path='/account/leave-rating/:id'
+            element={
+              <RequiredAuth>
+                <LeaveRating />
               </RequiredAuth>
             } />
 
